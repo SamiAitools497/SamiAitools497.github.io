@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image to PDF Converter Free — Photo se PDF Banao | Sami AI Tools</title>
+<meta name="description" content="Free Image to PDF converter. Photos select karo, ek PDF ban jayegi — form, document ya assignment ke liye. Koi signup nahi, photos upload nahi hoti, sara kaam tumhare phone mein hota hai.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#1a0b2e;color:#f5eedd;min-height:100vh;padding:20px 14px 40px}
+.wrap{max-width:560px;margin:0 auto}
+h1{font-size:26px;line-height:1.25;text-align:center}
+h1 .gold{color:#f2c14e}
+.sub{text-align:center;color:#cdbfe8;margin:10px 0 22px;font-size:15px;line-height:1.5}
+.card{background:#2a1450;border:1px solid #4a2a7a;border-radius:18px;padding:20px;margin-bottom:16px}
+label{display:block;font-weight:700;margin:14px 0 6px;font-size:14px}
+label:first-child{margin-top:0}
+select{width:100%;padding:12px;border-radius:10px;border:1px solid #5b3a8f;background:#1a0b2e;color:#fff;font-size:16px}
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:12px;font-size:16px;font-weight:800;cursor:pointer;margin-top:10px;text-align:center;text-decoration:none}
+.btn-gold{background:#f2c14e;color:#1a0b2e}
+.btn-green{background:#25d366;color:#06351a}
+.btn-ghost{background:transparent;color:#f2c14e;border:1px solid #f2c14e}
+.btn:disabled{opacity:.45;cursor:default}
+#thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.thumb{position:relative;border-radius:10px;overflow:hidden;border:1px solid #5b3a8f;background:#120726}
+.thumb img{width:100%;height:96px;object-fit:cover;display:block}
+.thumb .num{position:absolute;top:4px;left:4px;background:#f2c14e;color:#1a0b2e;font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px}
+.thumb .del{position:absolute;top:4px;right:4px;background:#e63946;color:#fff;border:none;font-size:13px;font-weight:800;border-radius:999px;width:24px;height:24px;cursor:pointer;line-height:1}
+.note{font-size:13px;color:#cdbfe8;line-height:1.6}
+.steps{font-size:14px;line-height:1.9;color:#e8ddff}
+#status{text-align:center;color:#25d366;font-weight:700;min-height:20px;margin-top:10px;font-size:14px}
+.tools a{display:block;background:#3a1d68;border:1px solid #5b3a8f;border-radius:12px;padding:13px 14px;margin-top:10px;color:#ffe9a8;text-decoration:none;font-weight:700;font-size:15px}
+footer{text-align:center;color:#9d8bc4;font-size:13px;margin-top:8px}
+footer a{color:#f2c14e}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>📄 Image to <span class="gold">PDF</span> Converter</h1>
+<p class="sub">Photos select karo — ek PDF tayyar!<br>Form, document, assignment ya CNIC ki copies bhejni hon to ye tool kaam ayega. Bilkul free, koi signup nahi.</p>
+
+<div class="card">
+<label>1️⃣ Photos select karo (ek se zyada bhi ho sakti hain)</label>
+<button class="btn btn-ghost" id="pick" type="button">🖼️ Photos Chuno</button>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<div id="thumbs"></div>
+<p class="note" id="count" style="margin-top:10px">Abhi koi photo select nahi hui.</p>
+
+<label>2️⃣ Page ka size</label>
+<select id="pagesize">
+<option value="a4" selected>A4 page (form / document ke liye best)</option>
+<option value="fit">Photo ke size ka page (koi khaali jagah nahi)</option>
+</select>
+
+<label>3️⃣ Quality</label>
+<select id="quality">
+<option value="0.85" selected>Achi quality (recommended)</option>
+<option value="0.65">Choti file (WhatsApp par bhejne ke liye)</option>
+<option value="0.95">Sab se achi quality (file bari hogi)</option>
+</select>
+
+<button class="btn btn-gold" id="make" type="button" disabled>📄 PDF Banao aur Download Karo</button>
+<p id="status"></p>
+<p class="note">🔒 Tumhari photos kahin upload nahi hoti — PDF tumhare phone ke andar hi banti hai.</p>
+</div>
+
+<div class="card">
+<label>Kaise istemal karein?</label>
+<p class="steps">
+1. Upar wala button dabao aur photos chuno.<br>
+2. Photos usi order mein PDF mein lagein gi jis order mein select ki hain. Galat photo par ❌ daba kar hata do.<br>
+3. "PDF Banao" dabao — PDF download ho jayegi, phir WhatsApp ya email se bhej do.
+</p>
+</div>
+
+<div class="card tools">
+<label>Hamare doosre free tools</label>
+<a href="image-resizer.html">🖼️ Sami Image Resizer — photo ka size KB mein kam karo</a>
+<a href="whatsapp-qr-generator.html">💬 WhatsApp QR Code Generator — scan se seedha chat</a>
+</div>
+
+<footer><a href="https://samiaitools.com">samiaitools.com</a> — free tools, koi signup nahi</footer>
+</div>
+
+<script>
+var items = []; // {url, img}
+var fileInput = document.getElementById('file');
+var thumbs = document.getElementById('thumbs');
+var countEl = document.getElementById('count');
+var makeBtn = document.getElementById('make');
+var statusEl = document.getElementById('status');
+
+document.getElementById('pick').addEventListener('click', function(){ fileInput.click(); });
+
+fileInput.addEventListener('change', function(){
+  var files = Array.prototype.slice.call(fileInput.files || []);
+  fileInput.value = '';
+  files.forEach(function(f){
+    if (!/^image\//.test(f.type)) return;
+    var url = URL.createObjectURL(f);
+    var img = new Image();
+    img.onload = function(){ items.push({url:url, img:img}); render(); };
+    img.onerror = function(){ URL.revokeObjectURL(url); };
+    img.src = url;
+  });
+});
+
+function render(){
+  thumbs.innerHTML = '';
+  items.forEach(function(it, i){
+    var d = document.createElement('div');
+    d.className = 'thumb';
+    var im = document.createElement('img'); im.src = it.url; d.appendChild(im);
+    var n = document.createElement('span'); n.className = 'num'; n.textContent = i + 1; d.appendChild(n);
+    var del = document.createElement('button'); del.className = 'del'; del.type = 'button'; del.textContent = '✕';
+    del.addEventListener('click', function(){ URL.revokeObjectURL(it.url); items.splice(i, 1); render(); });
+    d.appendChild(del);
+    thumbs.appendChild(d);
+  });
+  countEl.textContent = items.length
+    ? items.length + (items.length === 1 ? ' photo select hui hai — PDF mein 1 page hoga.' : ' photos select hui hain — PDF mein ' + items.length + ' pages hon ge.')
+    : 'Abhi koi photo select nahi hui.';
+  makeBtn.disabled = items.length === 0;
+}
+
+function imageToJpeg(img, quality){
+  // Cap the long side at 2000px so phone photos do not make a huge PDF.
+  var maxSide = 2000;
+  var w = img.naturalWidth, h = img.naturalHeight;
+  var scale = Math.min(1, maxSide / Math.max(w, h));
+  var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+  var canvas = document.createElement('canvas');
+  canvas.width = cw; canvas.height = ch;
+  var ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch);
+  ctx.drawImage(img, 0, 0, cw, ch);
+  return new Promise(function(resolve){
+    canvas.toBlob(function(blob){
+      blob.arrayBuffer().then(function(buf){
+        resolve({bytes:new Uint8Array(buf), w:cw, h:ch});
+      });
+    }, 'image/jpeg', quality);
+  });
+}
+
+// Build a minimal PDF with one JPEG per page. No library needed.
+function buildPdf(pages, fitToPhoto){
+  var enc = new TextEncoder();
+  var chunks = [], offsets = [], length = 0;
+  function push(data){
+    var b = (typeof data === 'string') ? enc.encode(data) : data;
+    chunks.push(b); length += b.length;
+  }
+  function obj(num, body){
+    offsets[num] = length;
+    push(num + ' 0 obj\n');
+    if (typeof body === 'function') body(); else push(body);
+    push('\nendobj\n');
+  }
+  // Object plan: 1=Catalog, 2=Pages, then per page: Page, Content, Image.
+  var kids = pages.map(function(_, i){ return (3 + i * 3) + ' 0 R'; }).join(' ');
+  push('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2, '<< /Type /Pages /Kids [' + kids + '] /Count ' + pages.length + ' >>');
+  pages.forEach(function(p, i){
+    var pageNum = 3 + i * 3, contentNum = pageNum + 1, imageNum = pageNum + 2;
+    var pageW, pageH, drawW, drawH, x, y;
+    if (fitToPhoto){
+      pageW = p.w * 72 / 150; pageH = p.h * 72 / 150; // 150 dpi
+      drawW = pageW; drawH = pageH; x = 0; y = 0;
+    } else {
+      // A4, portrait or landscape to match the photo, 36pt margin.
+      var landscape = p.w > p.h;
+      pageW = landscape ? 841.89 : 595.28;
+      pageH = landscape ? 595.28 : 841.89;
+      var availW = pageW - 72, availH = pageH - 72;
+      var s = Math.min(availW / p.w, availH / p.h);
+      drawW = p.w * s; drawH = p.h * s;
+      x = (pageW - drawW) / 2; y = (pageH - drawH) / 2;
+    }
+    obj(pageNum, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + pageW.toFixed(2) + ' ' + pageH.toFixed(2) +
+      '] /Resources << /XObject << /Im' + i + ' ' + imageNum + ' 0 R >> >> /Contents ' + contentNum + ' 0 R >>');
+    var content = 'q ' + drawW.toFixed(2) + ' 0 0 ' + drawH.toFixed(2) + ' ' + x.toFixed(2) + ' ' + y.toFixed(2) + ' cm /Im' + i + ' Do Q';
+    obj(contentNum, function(){
+      push('<< /Length ' + content.length + ' >>\nstream\n' + content + '\nendstream');
+    });
+    obj(imageNum, function(){
+      push('<< /Type /XObject /Subtype /Image /Width ' + p.w + ' /Height ' + p.h +
+        ' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ' + p.bytes.length + ' >>\nstream\n');
+      push(p.bytes);
+      push('\nendstream');
+    });
+  });
+  var total = 3 + pages.length * 3;
+  var xrefPos = length;
+  var xref = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+  for (var n = 1; n < total; n++){
+    xref += String(offsets[n]).padStart(10, '0') + ' 00000 n \n';
+  }
+  push(xref);
+  push('trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xrefPos + '\n%%EOF');
+  return new Blob(chunks, {type:'application/pdf'});
+}
+
+makeBtn.addEventListener('click', function(){
+  if (!items.length) return;
+  makeBtn.disabled = true;
+  statusEl.textContent = 'PDF ban rahi hai… ⏳';
+  var quality = parseFloat(document.getElementById('quality').value);
+  var fit = document.getElementById('pagesize').value === 'fit';
+  Promise.all(items.map(function(it){ return imageToJpeg(it.img, quality); }))
+    .then(function(pages){
+      var blob = buildPdf(pages, fit);
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'samiaitools-photos.pdf';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      statusEl.textContent = '✅ PDF tayyar! ' + pages.length + (pages.length === 1 ? ' page' : ' pages') +
+        ', size ' + Math.max(1, Math.round(blob.size / 1024)) + ' KB. Downloads mein check karo.';
+    })
+    .catch(function(){
+      statusEl.textContent = '❌ Kuch masla ho gaya. Photos dobara select karke try karo.';
+    })
+    .then(function(){ makeBtn.disabled = items.length === 0; });
+});
+</script>
+</body>
+</html>
