@@ -26,11 +26,11 @@ async function start(callbacks){
    const version=++epoch;disableRole();
    if(!user){opts.onSignedOut(denial);denial='';return}
    opts.onSignedOut('Checking administrator permission…');
-   roleRef=db.ref('admins/'+user.uid);
+   roleRef=db.ref('adminAccess');
    roleRef.on('value',snap=>{
     if(version!==epoch||auth.currentUser?.uid!==user.uid)return;
-    if(snap.val()===true){if(!authorized){authorized=true;opts.onReady(user)}}
-    else deny('This account is not authorized as an administrator.');
+    // A successful read of this protected, empty path proves the server granted the role.
+    if(!authorized){authorized=true;opts.onReady(user)}
    },()=>{
     if(version===epoch)deny('Administrator permission could not be verified. Check Firebase Database Rules.');
    });
