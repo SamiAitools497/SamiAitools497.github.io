@@ -1199,7 +1199,7 @@ async function submitReview() {
     const btn = document.querySelector(".review-submit-btn");
     reviewPending = true; if (btn) btn.disabled = true;
     try {
-        await FB.ref('reviews').push({name, rating: selectedRating, text, t: Date.now()});
+        await FB.ref('reviews').push({name, rating: selectedRating, text, t: firebase.database.ServerValue.TIMESTAMP});
         try { localStorage.setItem("sami_last_review", String(Date.now())); } catch(e) {}
         document.getElementById("reviewName").value = "";
         document.getElementById("reviewText").value = "";
@@ -1556,7 +1556,7 @@ try {
     if (!FB || !window.samiAnalyticsAllowed?.() || pending || recorded || lsGet('ref_'+ref)) return;
     pending = true;
     try {
-        await FB.ref('referrals/'+ref).push({t: Date.now()});
+        await FB.ref('referrals/'+ref).push({t: firebase.database.ServerValue.TIMESTAMP});
         recorded = true;
         try { localStorage.setItem('ref_'+ref, '1'); } catch(e) {}
     } catch(e) {} finally { pending = false; }

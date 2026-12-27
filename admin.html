@@ -18,6 +18,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="admin-auth.js"></script>
 <style>
 :root{
   --ink:#16132E;--ink2:#221E45;--paper:#F3F2FB;--card:#fff;--line:#E6E3F5;--mute:#6F6A8F;
@@ -193,10 +195,10 @@ code{background:#F0EEFA;padding:4px 8px;border-radius:8px;word-break:break-all}
   <div class="lform">
     <form id="loginForm">
       <h3>Sign in</h3>
-      <label>Username</label><input id="lu" autocomplete="username" value="admin" required>
-      <label>Password</label><input id="lp" type="password" autocomplete="current-password" required>
-      <div class="err" id="lerr"></div>
-      <button class="btn primary" style="width:100%;justify-content:center;margin-top:6px">Sign in</button>
+      <label for="lu">Admin email</label><input id="lu" type="email" autocomplete="username" required>
+      <label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password" required>
+      <div class="err" id="lerr" role="status" aria-live="polite">Checking sign-in…</div>
+      <button class="btn primary" id="secureLoginBtn" type="submit" style="width:100%;justify-content:center;margin-top:6px">Sign in</button>
     </form>
   </div>
 </div>
@@ -226,9 +228,9 @@ code{background:#F0EEFA;padding:4px 8px;border-radius:8px;word-break:break-all}
       <div class="panel" id="stockPanel"><h3>Stock alerts</h3><div id="stockAlerts"><p style="color:var(--mute)">Products load hone ka intezar...</p></div></div>
       <div class="panel">
         <div class="top" style="margin-bottom:6px"><h3>Referral Tracker</h3><button class="btn sm" id="refRefresh">Refresh</button></div>
-        <p class="hint" style="margin-top:0">Ye list Firebase se LIVE aati hai — visits khud-ba-khud gini jati hain. Last claim ke baad naya visit aane par Copy Claim Link ready hoga.</p>
+        <p class="hint" style="margin-top:0">Ye list Firebase se LIVE aati hai — visits khud-ba-khud gini jati hain. Last claim ke baad naya visit aane par Copy Request Link ready hoga.</p>
         <div class="ok" id="refMsg"></div>
-        <div id="refTrackList" style="margin-top:8px"><p class="hint">Firebase config Settings mein lagao, phir Refresh dabao...</p></div>
+        <div id="refTrackList" style="margin-top:8px"><p class="hint">Sign in to load referral records.</p></div>
       </div>
     </section>
 
@@ -294,19 +296,19 @@ code{background:#F0EEFA;padding:4px 8px;border-radius:8px;word-break:break-all}
       <div class="panel">
         <h3>Firebase config</h3>
         <label>FIREBASE CONFIG (JSON)</label>
-        <textarea id="fbConfig" rows="4" class="mono" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"...","projectId":"..."}'></textarea>
-        <p class="hint">Firebase Console → Project settings → Your apps → Web app se <b>firebaseConfig</b> copy karke yahan paste karo. Ye config public hoti hai (secret nahi). Referral Tracker isi se chalta hai.</p>
+        <textarea id="fbConfig" rows="4" readonly aria-label="Connected Firebase project"></textarea>
+        <p class="hint">This Firebase project is fixed. Admin access is verified using Firebase Authentication and Realtime Database Rules.</p>
       </div>
 
       <div class="panel">
         <h3>Direct Publish — Seedha Website Par!</h3>
         <p class="hint" style="margin-top:0">Download/Upload ke baghair changes seedha samiaitools.com par live karo! Pehle GitHub ka Personal Access Token banao:<br>1. GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens<br>2. Generate new token → sirf <b>SamiAitools497.github.io</b> repo → Contents: Read and Write<br>3. Token copy karke neeche paste karo — ye sirf tumhare browser mein rahega, kahin upload nahi hoga!</p>
         <div class="grid2">
-          <div><label>REPO OWNER</label><input id="ghOwner" value="SamiAitools497"></div>
-          <div><label>REPO NAME</label><input id="ghRepo" value="SamiAitools497.github.io"></div>
+          <div><label>REPO OWNER</label><input id="ghOwner" value="SamiAitools497" readonly></div>
+          <div><label>REPO NAME</label><input id="ghRepo" value="SamiAitools497.github.io" readonly></div>
         </div>
         <label>GITHUB TOKEN (kisi ko mat dikhao!)</label>
-        <input type="password" id="ghPat" placeholder="github_pat_..." autocomplete="off">
+        <input type="password" id="ghPat" placeholder="Fine-grained repository token" autocomplete="off"><p class="hint">Token stays in this field for a single publish and is cleared after use. Use a short-lived token restricted to this repository.</p>
         <button class="btn primary block" id="publishBtn">Website Par Publish Karo</button>
         <div class="ok" id="pubMsg"></div>
       </div>
@@ -357,7 +359,6 @@ code{background:#F0EEFA;padding:4px 8px;border-radius:8px;word-break:break-all}
 </dialog>
 
 <script>
-const ADMIN_PASSWORD = "sami123";
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const escAttr = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
@@ -399,24 +400,25 @@ function toast(msg) {
   const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
   document.body.appendChild(t); setTimeout(() => t.remove(), 2600);
 }
-function showLogin() { $('#app').hidden = true; $('#login').hidden = false; }
-function showApp() {
-  $('#login').hidden = true; $('#app').hidden = false;
-  loadSite();
-  try {
-    $('#ghPat').value = localStorage.getItem("sami_gh_pat") || "";
-    $('#fbConfig').value = localStorage.getItem("sami_fb_config") || "";
-  } catch (e) {}
-  loadRefLive();
+function showLogin(message='') {
+  $('#app').hidden=true; $('#login').hidden=false; $('#lerr').textContent=message;
+  $('#ghPat').value=''; $('#refTrackList').textContent='Sign in to load referrals.';
+  fbDbAdmin=null;
 }
-$('#loginForm').addEventListener('submit', (e) => {
-  e.preventDefault(); $('#lerr').textContent = '';
-  if ($('#lp').value === ADMIN_PASSWORD) {
-    try { sessionStorage.setItem("sami_admin", "1"); } catch (err) {}
-    $('#lp').value = ''; showApp();
-  } else { $('#lerr').textContent = 'Ghalat password!'; }
+function showApp(){
+  if(!SamiAdminAuth.authorized()){showLogin('Administrator verification required.');return;}
+  $('#login').hidden=true; $('#app').hidden=false;
+  $('#fbConfig').value=JSON.stringify(SamiAdminAuth.config(),null,2);
+  loadSite(); loadRefLive();
+}
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault(); const btn=$('#secureLoginBtn'); if(btn.disabled)return;
+  btn.disabled=true; $('#lerr').textContent='Signing in…';
+  try{await SamiAdminAuth.login($('#lu').value,$('#lp').value)}
+  catch(err){$('#lerr').textContent=err.message}
+  finally{$('#lp').value='';btn.disabled=false}
 });
-$('#logout').onclick = () => { try { sessionStorage.removeItem("sami_admin"); } catch (e) {} location.reload(); };
+$('#logout').onclick=async()=>{try{await SamiAdminAuth.logout();location.reload()}catch{showLogin('Sign-out failed; reload and retry.')}};
 
 function go(tab) {
   document.querySelectorAll('.nav[data-tab]').forEach((x) => x.classList.toggle('on', x.dataset.tab === tab));
@@ -432,7 +434,7 @@ async function loadSite() {
     siteHtml = await res.text();
     const m = siteHtml.match(/const rawProducts = (\[[\s\S]*?\n\]);/);
     if (!m) throw new Error("products nahi mile");
-    products = (new Function("return " + m[1]))();
+    products = JSON.parse(m[1]);
     products.forEach((p) => { p.sold = p.sold || 0; });
     const wm = siteHtml.match(/const WHATSAPP_NUMBER = "([^"]*)"/);
     oldVals.whatsapp = settings.whatsapp = wm ? wm[1] : "";
@@ -469,7 +471,7 @@ function cleanProductsForExport() {
 }
 function patchHtml(html) {
   html = html.replace(/const rawProducts = \[[\s\S]*?\n\];/,
-    "const rawProducts = " + JSON.stringify(cleanProductsForExport(), null, 2) + ";");
+    () => "const rawProducts = " + JSON.stringify(cleanProductsForExport(), null, 2).replace(/</g,"\\u003c") + ";");
   if (settings.whatsapp) {
     html = html.replace(/const WHATSAPP_NUMBER = "[^"]*"/,
       'const WHATSAPP_NUMBER = "' + settings.whatsapp + '"');
@@ -483,13 +485,7 @@ function patchHtml(html) {
   if (settings.binanceName && oldVals.binanceName && settings.binanceName !== oldVals.binanceName) {
     html = html.split(oldVals.binanceName).join(settings.binanceName);
   }
-  try {
-    const fbCfg = getFbConfig();
-    if (fbCfg && fbCfg.apiKey && /const FIREBASE_CONFIG = \{[\s\S]*?\};/.test(html)) {
-      html = html.replace(/const FIREBASE_CONFIG = \{[\s\S]*?\};/,
-        "const FIREBASE_CONFIG = " + JSON.stringify(fbCfg) + ";");
-    }
-  } catch (e) {}
+
   return html;
 }
 
@@ -714,21 +710,8 @@ bindSetting('#setWhatsapp', 'whatsapp');
 bindSetting('#setJazz', 'jazz');
 bindSetting('#setBinanceId', 'binanceId');
 bindSetting('#setBinanceName', 'binanceName');
-function getFbConfig() {
-  try {
-    const t = ($('#fbConfig').value || '').trim() || localStorage.getItem("sami_fb_config") || "{}";
-    return JSON.parse(t);
-  } catch (e) { return {}; }
-}
-$('#fbConfig').addEventListener('input', () => { try { localStorage.setItem("sami_fb_config", $('#fbConfig').value); } catch (e) {} });
-function initFbAdmin() {
-  try {
-    const cfg = getFbConfig();
-    if (!cfg || !cfg.apiKey || !window.firebase) return false;
-    if (!firebase.apps.length) firebase.initializeApp(cfg);
-    fbDbAdmin = firebase.database();
-    return true;
-  } catch (e) { return false; }
+function initFbAdmin(){
+  fbDbAdmin=SamiAdminAuth.database(); return !!fbDbAdmin;
 }
 
 /* ===== REFERRAL TRACKER (Firebase Live) ===== */
@@ -736,13 +719,13 @@ function loadRefLive() {
   const box = $('#refTrackList');
   if (!box) return;
   if (!initFbAdmin()) {
-    box.innerHTML = '<p class="hint">Pehle Settings mein Firebase Config paste karo, phir Refresh dabao!</p>';
+    box.innerHTML = '<p class="hint">Sign in as an authorized Firebase administrator.</p>';
     return;
   }
   box.innerHTML = '<p class="hint">Firebase se live counts load ho rahi hain...</p>';
   fbDbAdmin.ref("referrals").once("value").then((snap) => {
     const data = snap.val() || {};
-    const codes = Object.keys(data);
+    const codes = Object.keys(data).filter(code=>/^[A-Z0-9-]{3,12}$/.test(code));
     if (!codes.length) {
       box.innerHTML = '<p class="hint">Abhi tak koi referral visit nahi hui. Jaise hi koi tumhare ?ref= link se aayega, yahan count barhega!</p>';
       return;
@@ -754,14 +737,14 @@ function loadRefLive() {
       const claims = entries.filter((e) => (e && e.claim));
       const lastVisit = visits.reduce((m, e) => Math.max(m, (e && e.t) || 0), 0);
       const lastClaim = claims.reduce((m, e) => Math.max(m, (e && e.t) || 0), 0);
-      const ready = lastVisit > lastClaim;
+      const ready = visits.length > 0;
       return '<div class="refrow"><span class="nm">' + esc(code) + '</span>' +
-        '<span class="sub">' + visits.length + ' visits · ' + claims.length + ' claims done</span>' +
+        '<span class="sub">' + visits.length + ' visits · ' + claims.length + ' legacy claim records</span>' +
         '<button class="btn sm" data-refdetail="' + escAttr(code) + '">Details</button>' +
         '<button class="btn sm danger" data-refdel="' + escAttr(code) + '">Reset</button>' +
-        (ready ? '<button class="btn sm green" data-refclaim="' + escAttr(code) + '">Copy Claim Link</button>' : '<span class="sub">Naya visit aane par claim khulega!</span>') +
+        (ready ? '<button class="btn sm green" data-refclaim="' + escAttr(code) + '">Copy Claim Link</button>' : '<span class="sub">No referral visits recorded.</span>') +
         '</div>' +
-        (ready ? '<p class="ok" style="margin:4px 0 0;">Naya visit aa gaya hai! Claim link copy karke referrer ko WhatsApp par bhejo!</p>' : '') +
+        (ready ? '<p class="ok" style="margin:4px 0 0;">Referral visits are not proof of reward eligibility. Verify shares manually.</p>' : '') +
         '<div class="refdet" id="refdet-' + escAttr(code) + '" hidden></div>';
     }).join('');
   }).catch((e) => {
@@ -799,7 +782,7 @@ function toggleRefDetail(code) {
       const dt = ev.t ? new Date(ev.t).toLocaleString() : "?";
       const loc = (ev.city || ev.co) ? ("📍 " + esc([ev.city, ev.co].filter(Boolean).join(", "))) : "📍 ?";
       let dw = "";
-      if (ev.dwell != null) { dw = ev.dwell < 60 ? ("⏱️ " + ev.dwell + "s") : ("⏱️ " + (Math.round(ev.dwell / 60 * 10) / 10) + " min"); }
+      if (Number.isFinite(ev.dwell)) { dw = ev.dwell < 60 ? ("⏱️ " + ev.dwell + "s") : ("⏱️ " + (Math.round(ev.dwell / 60 * 10) / 10) + " min"); }
       if (ev.claim) return '<div>🎁 Claim — 🕐 ' + esc(dt) + (ev.email ? ' — 📧 ' + esc(ev.email) : '') + '</div>';
       return '<div>👀 Visit — 🕐 ' + esc(dt) + ' — ' + loc + ' ' + dw + '</div>';
     }).join("");
@@ -826,13 +809,15 @@ function ghHeaders(pat) {
 function b64encodeUnicode(s) { return btoa(unescape(encodeURIComponent(s))); }
 function b64decodeUnicode(b) { return decodeURIComponent(escape(atob(b.replace(/\n/g, "")))); }
 async function publishToSite() {
+    if(!window.SamiAdminAuth?.authorized())return;
   const pat = ($('#ghPat').value || "").trim();
-  const owner = ($('#ghOwner').value || "").trim();
-  const repo = ($('#ghRepo').value || "").trim();
+  const owner = "SamiAitools497";
+  const repo = "SamiAitools497.github.io";
   const msgEl = $('#pubMsg');
+  $('#ghPat').value = "";
   if (!pat || !owner || !repo) { msgEl.textContent = "Pehle repo owner, repo name aur token poora karo!"; return; }
   if (!products.length) { msgEl.textContent = "Products ki list khaali hai! Pehle Reload dabao, phir publish karo!"; return; }
-  try { localStorage.setItem("sami_gh_pat", pat); } catch (e) {}
+
   try {
     msgEl.textContent = "GitHub se file le raha hoon...";
     const getRes = await fetch("https://api.github.com/repos/" + owner + "/" + repo + "/contents/index.html", { headers: ghHeaders(pat) });
@@ -930,10 +915,9 @@ $('#reloadBtn').onclick = async () => {
 };
 
 /* ===== INIT ===== */
-try {
-  if (sessionStorage.getItem("sami_admin") === "1") showApp();
-  else showLogin();
-} catch (e) { showLogin(); }
+showLogin('Checking sign-in…');
+if(window.SamiAdminAuth) SamiAdminAuth.start({onReady:showApp,onSignedOut:showLogin});
+else showLogin('Secure login could not load. Please reload.');
 </script>
 <script>
 /* PWA: Add to Home Screen button + service worker */

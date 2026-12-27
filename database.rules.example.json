@@ -1,0 +1,51 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "referrals": {
+      ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$code": {
+        "$visit": {
+          ".write": "!data.exists() && newData.exists() && $code.matches(/^[A-Z0-9-]{3,12}$/) && $visit.matches(/^[-_A-Za-z0-9]{20}$/)",
+          ".validate": "newData.hasChildren(['t'])",
+          "t": {
+            ".validate": "newData.isNumber() && newData.val() >= now - 600000 && newData.val() <= now + 600000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "reviews": {
+      ".read": true,
+      ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+      "$review": {
+        ".write": "!data.exists() && newData.exists() && $review.matches(/^[-_A-Za-z0-9]{20}$/)",
+        ".validate": "newData.hasChildren(['name', 'rating', 'text', 't'])",
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 2 && newData.val().length <= 50"
+        },
+        "text": {
+          ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 500"
+        },
+        "rating": {
+          ".validate": "newData.val() === 1 || newData.val() === 2 || newData.val() === 3 || newData.val() === 4 || newData.val() === 5"
+        },
+        "t": {
+          ".validate": "newData.isNumber() && newData.val() >= now - 600000 && newData.val() <= now + 600000"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    }
+  }
+}

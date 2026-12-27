@@ -8,6 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="admin-auth.js"></script>
 <style>
 :root {
   --bg: #03030b;
@@ -401,10 +403,11 @@ select option { background: #0f1026; color: white; }
         <div class="lock">🔐</div>
         <h1>Admin Panel</h1>
         <p class="sub">Sami AI Tools — Secure Dashboard</p>
-        <label>PASSWORD</label>
-        <input type="password" id="pw" placeholder="Enter admin password..." onkeydown="if(event.key==='Enter')doLogin()">
-        <button class="btn btn-primary btn-block" onclick="doLogin()">🔓 Login to Dashboard</button>
-        <div class="err" id="loginErr"></div>
+        <form id="secureLoginForm"><label for="adminEmail">ADMIN EMAIL</label>
+        <input type="email" id="adminEmail" autocomplete="username" required>
+        <label for="pw">PASSWORD</label><input type="password" id="pw" autocomplete="current-password" required>
+        <button class="btn btn-primary btn-block" id="secureLoginBtn" type="submit">🔓 Login to Dashboard</button>
+        <div class="err" id="loginErr" role="status" aria-live="polite">Checking sign-in…</div></form>
     </div>
 </div>
 
@@ -494,26 +497,26 @@ select option { background: #0f1026; color: white; }
                 <label>BINANCE NAME (in brackets, e.g. sunny_497)</label>
                 <input id="setBinanceName" oninput="settings.binanceName=this.value.trim()">
                 <label>FIREBASE CONFIG (JSON)</label>
-                <textarea id="fbConfig" rows="4" style="font-size:11px; font-family:monospace;" placeholder='{"apiKey":"...","authDomain":"...","databaseURL":"...","projectId":"..."}' oninput="saveFbConfig()"></textarea>
-                <p class="hint">Paste your Firebase web config here to enable live referral tracking.</p>
+                <textarea id="fbConfig" rows="4" readonly aria-label="Connected Firebase project"></textarea>
+                <p class="hint">Firebase configuration is fixed. Admin access is checked in Firebase Authentication and Database Rules.</p>
             </div>
 
             <div class="card" id="sec-referral">
                 <h2>🎁 Referral Tracker <button class="link-btn" style="padding:5px 10px; font-size:11px;" onclick="loadRefLive()">🔄 Refresh</button></h2>
                 <p class="hint">Live data fetched directly from Firebase database.</p>
                 <div class="ok" id="refMsg"></div>
-                <div id="refTrackList" style="margin-top:14px;"><p class="hint">⏳ Configure Firebase above to load live stats...</p></div>
+                <div id="refTrackList" style="margin-top:14px;"><p class="hint">Sign in to load referral records.</p></div>
             </div>
 
             <div class="card" id="sec-publish">
                 <h2>🚀 Direct GitHub Publish</h2>
                 <p class="hint">Push changes directly to your live website repository using a fine-grained GitHub token.</p>
                 <div class="grid2">
-                    <div><label>REPO OWNER</label><input id="ghOwner" value="SamiAitools497"></div>
-                    <div><label>REPO NAME</label><input id="ghRepo" value="SamiAitools497.github.io"></div>
+                    <div><label>REPO OWNER</label><input id="ghOwner" value="SamiAitools497" readonly></div>
+                    <div><label>REPO NAME</label><input id="ghRepo" value="SamiAitools497.github.io" readonly></div>
                 </div>
                 <label>GITHUB TOKEN</label>
-                <input type="password" id="ghPat" placeholder="github_pat_..." autocomplete="off">
+                <input type="password" id="ghPat" placeholder="Fine-grained repository token" autocomplete="off"><p class="hint">Token stays in this field for a single publish and is cleared after use. Use a short-lived token restricted to this repository.</p>
                 <button class="btn btn-primary btn-block" style="background: linear-gradient(135deg, var(--secondary), var(--accent));" onclick="publishToSite()">🚀 Publish Live to Website</button>
                 <div class="ok" id="pubMsg"></div>
             </div>
@@ -530,7 +533,6 @@ select option { background: #0f1026; color: white; }
 
 <script>
 // ====== ADMIN PASSWORD ======
-const ADMIN_PASSWORD = "sami123";
 // ============================
 
 let siteHtml = "";
@@ -538,63 +540,44 @@ let products = [];
 let settings = { whatsapp:"", jazz:"", binanceId:"", binanceName:"" };
 let oldVals = { whatsapp:"", jazz:"", binanceId:"", binanceName:"" };
 
-if (sessionStorage.getItem("sami_admin") === "1") showPanel();
-
-function doLogin(){
-    const pw = document.getElementById("pw").value;
-    if (pw === ADMIN_PASSWORD){
-        sessionStorage.setItem("sami_admin","1");
-        showPanel();
-    } else {
-        document.getElementById("loginErr").textContent = "❌ Ghalat password!";
-    }
+function showLogin(message=''){
+    document.getElementById('loginScreen').style.display='flex';
+    document.getElementById('panel').style.display='none';
+    document.getElementById('loginErr').textContent=message;
+    document.getElementById('ghPat').value='';
+    document.getElementById('refTrackList').textContent='Sign in to load referrals.';
+    fbDbAdmin=null;
 }
-function doLogout(){
-    sessionStorage.removeItem("sami_admin");
-    location.reload();
+async function doLogin(e){
+    e?.preventDefault();
+    const btn=document.getElementById('secureLoginBtn');if(btn.disabled)return;
+    btn.disabled=true;document.getElementById('loginErr').textContent='Signing in…';
+    try{await SamiAdminAuth.login(document.getElementById('adminEmail').value,document.getElementById('pw').value)}
+    catch(err){document.getElementById('loginErr').textContent=err.message}
+    finally{document.getElementById('pw').value='';btn.disabled=false}
 }
+document.getElementById('secureLoginForm').addEventListener('submit',doLogin);
+async function doLogout(){try{await SamiAdminAuth.logout();location.reload()}catch{showLogin('Sign-out failed; reload and retry.')}}
 function showPanel(){
-    document.getElementById("loginScreen").style.display = "none";
-    document.getElementById("panel").style.display = "flex";
-    loadSite();
-    try{
-        document.getElementById("ghPat").value = localStorage.getItem("sami_gh_pat") || "";
-        document.getElementById("fbConfig").value = localStorage.getItem("sami_fb_config") || "";
-    }catch(e){}
-    loadRefLive();
+    if(!SamiAdminAuth.authorized()){showLogin('Administrator verification required.');return}
+    document.getElementById('loginScreen').style.display='none';
+    document.getElementById('panel').style.display='flex';
+    document.getElementById('fbConfig').value=JSON.stringify(SamiAdminAuth.config(),null,2);
+    loadSite();loadRefLive();
 }
-
-// ===== REFERRAL TRACKER (Firebase Live) =====
-let fbDbAdmin = null;
-function getFbConfig(){
-    try{
-        const t = (document.getElementById("fbConfig").value || "").trim() || localStorage.getItem("sami_fb_config") || "{}";
-        return JSON.parse(t);
-    }catch(e){ return {}; }
-}
-function saveFbConfig(){
-    try{ localStorage.setItem("sami_fb_config", document.getElementById("fbConfig").value); }catch(e){}
-}
-function initFbAdmin(){
-    try{
-        const cfg = getFbConfig();
-        if(!cfg || !cfg.apiKey || !window.firebase) return false;
-        if(!firebase.apps.length) firebase.initializeApp(cfg);
-        fbDbAdmin = firebase.database();
-        return true;
-    }catch(e){ return false; }
-}
+let fbDbAdmin=null;
+function initFbAdmin(){fbDbAdmin=SamiAdminAuth.database();return !!fbDbAdmin}
 function loadRefLive(){
     const box = document.getElementById("refTrackList");
     if(!box) return;
     if(!initFbAdmin()){
-        box.innerHTML = '<p class="hint">⚠️ Please enter Firebase Config above and click Refresh.</p>';
+        box.innerHTML = '<p class="hint">Sign in as an authorized Firebase administrator.</p>';
         return;
     }
     box.innerHTML = '<p class="hint">⏳ Loading live counts from Firebase...</p>';
     fbDbAdmin.ref("referrals").once("value").then((snap)=>{
         const data = snap.val() || {};
-        const codes = Object.keys(data);
+        const codes = Object.keys(data).filter(code=>/^[A-Z0-9-]{3,12}$/.test(code));
         if(!codes.length){
             box.innerHTML = '<p class="hint">📝 No referral visits yet.</p>';
             return;
@@ -607,14 +590,14 @@ function loadRefLive(){
             const c = visits.length;
             const lastVisit = visits.reduce((m,e)=>Math.max(m,(e&&e.t)||0),0);
             const lastClaim = claims.reduce((m,e)=>Math.max(m,(e&&e.t)||0),0);
-            const ready = lastVisit > lastClaim;
+            const ready = visits.length > 0;
             return '<div class="product-card"><div class="product-head"><strong>🏷️ '+escapeHtml(code)+
-                '</strong><span class="final-price">'+c+' visits · '+claims.length+' claims done ✅</span></div>'+
+                '</strong><span class="final-price">'+c+' visits · '+claims.length+' legacy claim records</span></div>'+
                 '<div class="row-flex" style="margin-top:10px;flex-wrap:wrap;">'+
                 '<button class="link-btn" onclick="toggleRefDetail(\''+code+'\')">👁️ Details</button>'+
                 '<button class="btn-danger" onclick="delRefLive(\''+code+'\')">🗑️ Reset</button>'+
                 (ready
-                    ? '<button class="btn btn-green" style="padding:8px 14px;font-size:11px;" onclick="copyClaimLink(\''+code+'\')">📋 Copy Claim Link 🎁</button>'
+                    ? '<button class="btn btn-green" style="padding:8px 14px;font-size:11px;" onclick="copyClaimLink(\''+code+'\')">📋 Copy Request Link 🎁</button>'
                     : '<span class="hint" style="margin:0;">Waiting for new visit...</span>')+
                 '</div>'+
                 (ready ? '<p class="ok">✅ New visit detected! Copy claim link and send to referrer.</p>' : '')+
@@ -646,7 +629,7 @@ function toggleRefDetail(code){
             const dt = e.t ? new Date(e.t).toLocaleString() : "?";
             const loc = (e.city||e.co) ? ("📍 "+escapeHtml([e.city,e.co].filter(Boolean).join(", "))) : "📍 ?";
             let dw = "";
-            if(e.dwell!=null){ dw = e.dwell < 60 ? ("⏱️ "+e.dwell+"s") : ("⏱️ "+(Math.round(e.dwell/60*10)/10)+" min"); }
+            if(Number.isFinite(e.dwell)){ dw = e.dwell < 60 ? ("⏱️ "+e.dwell+"s") : ("⏱️ "+(Math.round(e.dwell/60*10)/10)+" min"); }
             if(e.claim){ return '<p class="hint" style="margin:4px 0;">🎁 Claim — 🕐 '+escapeHtml(dt)+(e.email ? ' — 📧 '+escapeHtml(e.email) : '')+'</p>'; }
             return '<p class="hint" style="margin:4px 0;">👀 Visit — 🕐 '+escapeHtml(dt)+' — '+loc+' '+dw+'</p>';
         }).join("");
@@ -668,7 +651,7 @@ async function loadSite(){
 
         const m = siteHtml.match(/const rawProducts = (\[[\s\S]*?\n\]);/);
         if(!m) throw new Error("Products not found");
-        products = (new Function("return " + m[1]))();
+        products = JSON.parse(m[1]);
 
         const wm = siteHtml.match(/const WHATSAPP_NUMBER = "([^"]*)"/);
         oldVals.whatsapp = settings.whatsapp = wm ? wm[1] : "";
@@ -879,17 +862,12 @@ function escapeHtml(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace
 function escapeAttr(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");}
 
 function patchHtml(html){
-    html = html.replace(/const rawProducts = \[[\s\S]*?\n\];/, "const rawProducts = " + JSON.stringify(products,null,2) + ";");
+    html = html.replace(/const rawProducts = \[[\s\S]*?\n\];/, () => "const rawProducts = " + JSON.stringify(products,null,2).replace(/</g,"\\u003c") + ";");
     if(settings.whatsapp) html = html.replace(/const WHATSAPP_NUMBER = "[^"]*"/, 'const WHATSAPP_NUMBER = "'+settings.whatsapp+'"');
     if(settings.jazz && oldVals.jazz && settings.jazz!==oldVals.jazz) html = html.split(oldVals.jazz).join(settings.jazz);
     if(settings.binanceId && oldVals.binanceId && settings.binanceId!==oldVals.binanceId) html = html.split(oldVals.binanceId).join(settings.binanceId);
     if(settings.binanceName && oldVals.binanceName && settings.binanceName!==oldVals.binanceName) html = html.split(oldVals.binanceName).join(settings.binanceName);
-    try{
-        const fbCfg = getFbConfig();
-        if(fbCfg && fbCfg.apiKey && /const FIREBASE_CONFIG = \{[\s\S]*?\};/.test(html)){
-            html = html.replace(/const FIREBASE_CONFIG = \{[\s\S]*?\};/, "const FIREBASE_CONFIG = " + JSON.stringify(fbCfg) + ";");
-        }
-    }catch(e){}
+
     return html;
 }
 
@@ -911,14 +889,15 @@ function b64encodeUnicode(s){ return btoa(unescape(encodeURIComponent(s))); }
 function b64decodeUnicode(b){ return decodeURIComponent(escape(atob(b.replace(/\n/g,"")))); }
 
 async function publishToSite(){
+    if(!window.SamiAdminAuth?.authorized())return;
     const pat = (document.getElementById("ghPat").value||"").trim();
-    const owner = (document.getElementById("ghOwner").value||"").trim();
-    const repo = (document.getElementById("ghRepo").value||"").trim();
+    const owner = "SamiAitools497";
+    const repo = "SamiAitools497.github.io";
     const msgEl = document.getElementById("pubMsg");
+    document.getElementById("ghPat").value = "";
     if(!pat || !owner || !repo){ msgEl.textContent = "⚠️ Please fill in all GitHub fields!"; return; }
     try{
-        localStorage.setItem("sami_gh_pat", pat);
-        msgEl.textContent = "⏳ Fetching file from GitHub...";
+msgEl.textContent = "⏳ Fetching file from GitHub...";
         const getRes = await fetch("https://api.github.com/repos/"+owner+"/"+repo+"/contents/index.html", {headers: ghHeaders(pat)});
         if(!getRes.ok) throw new Error("GitHub error " + getRes.status);
         const data = await getRes.json();
@@ -958,6 +937,9 @@ function showSection(id){
     }
     return false;
 }
+showLogin('Checking sign-in…');
+if(window.SamiAdminAuth) SamiAdminAuth.start({onReady:showPanel,onSignedOut:showLogin});
+else showLogin('Secure login could not load. Please reload.');
 </script>
 </body>
 </html>
