@@ -30,17 +30,8 @@ li{margin:6px 0}
 .back{display:inline-block;margin-top:30px;padding:10px 20px;background:#4c8bf5;color:#fff;border-radius:8px;text-decoration:none}
 .back:hover{background:#3a76e0}
 </style>
-<!-- OneSignal Web Push (auto: publisher bot) -->
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script>
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  OneSignalDeferred.push(async function(OneSignal) {
-    await OneSignal.init({
-      appId: "58dc2edf-0f5b-4493-98d4-6fb07e784770",
-    });
-  });
-</script>
-<!-- /OneSignal -->
+<!-- Automatic push prompt disabled until configured with explicit permission. -->
+<script defer src="/site-privacy.js?v=1"></script>
 </head>
 <body>
 
@@ -76,7 +67,7 @@ li{margin:6px 0}
 
 <div class="step">
 <b>Step 1:</b> <b>one.google.com</b> kholo (Google One ki official site) 👇<br>
-<a href="https://one.google.com/" target="_blank">one.google.com</a>
+<a href="https://one.google.com/" target="_blank" rel="noopener noreferrer">one.google.com</a>
 </div>
 
 <div class="step">

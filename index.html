@@ -39,14 +39,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-<!-- Google Analytics -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-DLMHG38G8P"></script>
-<script>
-window.dataLayer = window.dataLayer || [];
-function gtag(){dataLayer.push(arguments);}
-gtag('js', new Date());
-gtag('config', 'G-DLMHG38G8P');
-</script>
+<!-- Optional analytics loaded through privacy preferences. -->
 
 <!-- Structured Data (Schema.org for Organization & WebSite) -->
 <script type="application/ld+json">
@@ -505,20 +498,9 @@ footer{border-top:1px solid var(--border);background:linear-gradient(180deg,tran
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
-<!-- OneSignal Web Push -->
-<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
-<script>
-  window.OneSignalDeferred = window.OneSignalDeferred || [];
-  OneSignalDeferred.push(async function(OneSignal) {
-    await OneSignal.init({
-      appId: "58dc2edf-0f5b-4493-98d4-6fb07e784770",
-    });
-  });
-</script>
-<!-- /OneSignal -->
-<!-- Google AdSense -->
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1253642490606478"
-     crossorigin="anonymous"></script>
+<!-- Automatic push prompt disabled until configured with explicit permission. -->
+<!-- Optional advertising loaded through privacy preferences. -->
+<script defer src="/site-privacy.js?v=1" data-ads="yes"></script>
 </head>
 
 <body>
@@ -619,15 +601,15 @@ footer{border-top:1px solid var(--border);background:linear-gradient(180deg,tran
                 <button class="refer-btn refer-wa" onclick="shareRefer('wa')">💬 WhatsApp Share</button>
                 <button class="refer-btn" style="background:linear-gradient(135deg,#1877f2,#0d5bbf);" onclick="shareRefer('fb')">📘 Facebook Share</button>
             </div>
-            <div style="text-align:center;font-size:15px;margin:2px 0 12px;">🔄 Tumhare Shares: <b id="shareCount">0</b></div>
-            <input id="claimEmail" type="email" aria-label="Your Gmail address" placeholder="📧 Apna Gmail likho — Canva Pro isi Gmail par milega!" style="width:100%;box-sizing:border-box;margin:0 0 12px;padding:13px 14px;border-radius:12px;border:1px solid #2b3a55;background:#0d1b2a;color:#fff;font-size:14px;">
+            <div style="text-align:center;font-size:15px;margin:2px 0 12px;">🔄 Share attempts (this browser): <b id="shareCount">0</b></div>
+            <input id="claimEmail" type="email" aria-label="Your Gmail address" placeholder="Your email for the WhatsApp gift request" maxlength="254" style="width:100%;box-sizing:border-box;margin:0 0 12px;padding:13px 14px;border-radius:12px;border:1px solid #2b3a55;background:#0d1b2a;color:#fff;font-size:14px;">
             <div class="refer-buttons">
                 <button class="refer-btn claim-gold" id="claimBtn" style="display:none;" onclick="claimMyGift()">🎁 Claim Your Gift</button>
             </div>
             <div id="claimLockHint" style="text-align:center;font-size:14px;opacity:.7;margin-bottom:14px;">🔒 3 shares pure hon — phir Claim unlock hoga!</div>
             <div id="refProgress" style="display:none;background:#0d1b2a;border:1px solid #2b3a55;border-radius:14px;padding:14px;margin:14px 0;">
   <div style="font-weight:700;margin-bottom:8px;">🎁 Tumhara Referral Progress</div>
-  <div id="refProgText" style="font-size:15px;opacity:.85;margin-bottom:6px;">0 shares · 0 claims done</div>
+  <div id="refProgText" style="font-size:15px;opacity:.85;margin-bottom:6px;">0 share attempts</div>
   <div style="background:#1b2a45;border-radius:99px;height:10px;overflow:hidden;">
     <div id="refProgFill" style="height:100%;width:0%;background:linear-gradient(90deg,#22c55e,#4ade80);border-radius:99px;transition:width .5s;"></div>
   </div>
@@ -681,6 +663,7 @@ footer{border-top:1px solid var(--border);background:linear-gradient(180deg,tran
                     </div>
                 </div>
                 <div class="form-group"><label for="reviewText">Your Feedback</label><textarea id="reviewText" placeholder="Write your experience..."></textarea></div>
+                <p style="font-size:13px;opacity:.85;margin:8px 0">Your display name and feedback will be public. Do not include private information.</p>
                 <button class="review-submit-btn" onclick="submitReview()">Submit Review ✅</button>
             </div>
         </div>
@@ -714,8 +697,8 @@ footer{border-top:1px solid var(--border);background:linear-gradient(180deg,tran
     <div class="modal-box gift-modal-box">
         <button class="close" onclick="closeGift()" aria-label="Close">✕</button>
         <div class="gift-emoji">🎁</div>
-        <h2>Mubarak Ho! 🎉</h2>
-        <p>Tumhare <b style="color:white;">3 shares pure</b> ho gaye hain!<br>Tumhara <b style="color:var(--gold);">FREE Canva Pro (1 Month)</b> taiyaar hai! 🖌️<br>Neeche button dabao aur WhatsApp par claim karo! 👇</p>
+        <h2>Gift request</h2>
+        <p>Send your request on WhatsApp with proof of actual shares. A referral link or share count alone does not confirm eligibility.</p>
         <div><div class="gift-code" id="giftCode">------</div></div>
         <button class="claim-btn" onclick="claimGift()">🎁 WhatsApp par Claim karo</button>
     </div>
@@ -1046,17 +1029,8 @@ let products = rawProducts.map(p => {
     };
 });
 
-let defaultReviews = [
-    { name: "Usman Ali", rating: 5, text: "Very fast service! Got my account after payment verification.", verified: true },
-    { name: "Hamza Khan", rating: 5, text: "Subscription is working perfectly. Support was helpful.", verified: true }
-];
-
-let reviews;
-try {
-    reviews = JSON.parse(lsGet("sami_reviews") || "null") || defaultReviews;
-} catch(e) {
-    reviews = defaultReviews;
-}
+let reviews = [];
+let reviewPending = false;
 
 function saveCart() { try { localStorage.setItem("sami_cart", JSON.stringify(cart)); } catch (e) {} }
 let cart = [];
@@ -1193,12 +1167,13 @@ function renderProducts() {
 function renderReviews() {
     const container = document.getElementById("testimonialsList");
     if (!container) return;
+    if (!reviews.length) { container.textContent = "No public reviews yet."; return; }
     container.innerHTML = reviews.filter(r => r && typeof r === "object").map(r => {
         const rt = Math.max(0, Math.min(5, parseInt(r.rating, 10) || 0));
         return `
         <div class="testimonial-card">
             <div class="testimonial-header">
-                <span class="testimonial-name">${escapeHtml(r.name)} ${r.verified ? '<span class="verified">✓ VERIFIED</span>' : ''}</span>
+                <span class="testimonial-name">${escapeHtml(r.name)}</span>
                 <span class="stars">${'★'.repeat(rt)}${'☆'.repeat(5 - rt)}</span>
             </div>
             <p class="testimonial-text">${escapeHtml(r.text)}</p>
@@ -1211,23 +1186,27 @@ function setRating(stars) {
     document.querySelectorAll("#starInput span").forEach((s, i) => s.classList.toggle("active", i < stars));
 }
 
-function submitReview() {
+async function submitReview() {
+    if (reviewPending) return;
     const name = document.getElementById("reviewName").value.trim();
     const text = document.getElementById("reviewText").value.trim();
-    if (name.length < 2 || text.length < 3) { showToast("⚠️ Enter name and feedback"); return; }
-    if (name.length > 50 || text.length > 500) { showToast(T("⚠️ Review bohat lamba hai!")); return; }
+    if (name.length < 2 || text.length < 3 || name.length > 50 || text.length > 500 || ![1,2,3,4,5].includes(selectedRating)) {
+        showToast("Please enter a name, rating and feedback (max 500 characters)."); return;
+    }
     const lastR = parseInt(lsGet("sami_last_review") || "0", 10);
-    if (Date.now() - lastR < 86400000) { showToast(T("⚠️ Sirf 1 review per day! 🙏")); return; }
-
-    const nr = { name: name, rating: selectedRating, text: text, verified: false, t: Date.now() };
-    reviews.unshift(nr);
-    try { localStorage.setItem("sami_reviews", JSON.stringify(reviews)); } catch(e) {}
-    try { if (typeof FB !== 'undefined' && FB) FB.ref('reviews').push(nr); } catch(e) {}
-    try { localStorage.setItem("sami_last_review", String(Date.now())); } catch(e) {}
-    document.getElementById("reviewName").value = "";
-    document.getElementById("reviewText").value = "";
-    renderReviews();
-    showToast("✓ Review added! 🎉");
+    if (Date.now() - lastR < 86400000) { showToast("One review per day."); return; }
+    if (typeof FB === 'undefined' || !FB) { showToast("Review service unavailable. Please try later."); return; }
+    const btn = document.querySelector(".review-submit-btn");
+    reviewPending = true; if (btn) btn.disabled = true;
+    try {
+        await FB.ref('reviews').push({name, rating: selectedRating, text, t: Date.now()});
+        try { localStorage.setItem("sami_last_review", String(Date.now())); } catch(e) {}
+        document.getElementById("reviewName").value = "";
+        document.getElementById("reviewText").value = "";
+        showToast("Review submitted successfully.");
+    } catch(e) {
+        showToast("Review could not be saved. Please try again.");
+    } finally { reviewPending = false; if (btn) btn.disabled = false; }
 }
 
 function addToCart(id) {
@@ -1385,7 +1364,7 @@ function placeOrder() {
         msg += `- ${p.name} (${i.qty}x) — Rs. ${sub.toLocaleString("en-US")}\n`;
     });
     msg += `\n💰 *Total:* Rs. ${total.toLocaleString("en-US")}`;
-    window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg), "_blank");
+    window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer");
 }
 
 document.getElementById("whatsappButton").href = "https://wa.me/" + WHATSAPP_NUMBER;
@@ -1450,7 +1429,7 @@ function shareRefer(where) {
     try { localStorage.setItem('sharecnt_'+code, String(n)); } catch(e){}
     updateShareUI();
     try { if (typeof walkAndTranslate === 'function') walkAndTranslate(); } catch(e) {}
-        showToast("✓ Share counted: " + n + " 🎉");
+        showToast("Share attempt recorded: " + n);
     // Facebook: native share sheet - user picks FB / FB Lite / Groups / Messenger
     if (where === 'fb' && navigator.share) {
         navigator.share({ title: "Sami AI Tools 🎁", text: msg, url: link }).catch(function(){});
@@ -1459,27 +1438,24 @@ function shareRefer(where) {
     const url = where === 'fb'
         ? "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(link)
         : "https://wa.me/?text=" + encodeURIComponent(msg);
-    window.open(url, "_blank");
+    window.open(url, "_blank", "noopener,noreferrer");
 }
-let fbVisits = 0, claimsDone = 0, freshVisits = 0;
 function updateShareUI() {
     const code = getMyRefCode();
-    const n = parseInt(lsGet('sharecnt_'+code) || '0', 10);
+    const n = Math.max(0, Number(lsGet('sharecnt_'+code)) || 0);
     const sc = document.getElementById('shareCount');
-    if (sc) sc.textContent = n + ' shares';
-    const cycleShares = Math.max(0, n - claimsDone * 3);
-    const unlocked = cycleShares >= 3;
+    if (sc) sc.textContent = n;
     const cb = document.getElementById('claimBtn');
-    if (cb) cb.style.display = unlocked ? '' : 'none';
-    const ci = document.getElementById('claimEmail');
-    if (ci && !ci.value) { try { ci.value = lsGet('sami_claim_email') || ''; } catch(e) {} }
+    if (cb) cb.style.display = n >= 3 ? '' : 'none';
     const hint = document.getElementById('claimLockHint');
-    if (hint) {
-        if (unlocked) { hint.style.display = 'none'; }
-        else { hint.style.display = ''; hint.innerHTML = '🔒 ' + (3 - cycleShares) + ' aur shares — phir Claim unlock hoga! 🎁'; }
-    }
+    if (hint) hint.textContent = n >= 3 ? 'Request your gift through WhatsApp. Three actual shares and proof must be verified manually.' : 'Share attempts remaining: ' + (3-n) + '. Actual shares must be verified manually.';
+    const prog = document.getElementById('refProgress');
+    if (prog) prog.style.display = 'block';
+    document.getElementById('refProgText').textContent = n + ' share attempts (not verified)';
+    document.getElementById('refProgFill').style.width = Math.min(100, n/3*100) + '%';
+    document.getElementById('refProgMsg').textContent = 'The owner verifies actual shares and eligibility.';
 }
-
+try { localStorage.removeItem('sami_claim_email'); localStorage.removeItem('sami_reviews'); } catch(e) {}
 
 let claimCode = "";
 function handleClaimParam(){
@@ -1490,7 +1466,7 @@ function handleClaimParam(){
             claimCode = c;
             document.getElementById("giftCode").textContent = c;
             document.getElementById("giftModal").classList.add("active");
-            showToast(typeof T === "function" ? T("🎁 Tumhara gift taiyaar hai!") : "🎁 Tumhara gift taiyaar hai!");
+            showToast("Gift request is subject to manual verification.");
             syncScrollLock();
         }
     }catch(e){}
@@ -1498,18 +1474,16 @@ function handleClaimParam(){
 function closeGift(){ document.getElementById("giftModal").classList.remove("active"); syncScrollLock(); }
 function claimGift(){
     const code = claimCode || getMyRefCode();
-    const em = (lsGet('sami_claim_email') || '').trim();
-    if (!em) { try { closeGift(); } catch(e) {} showToast(T('⚠️ Pehle apna Gmail likho — Refer section mein! 📧')); const ce = document.getElementById('claimEmail'); if (ce) ce.focus(); return; }
-    if (FB) { try { FB.ref('referrals/'+code+'/CLAIM'+(claimsDone+1)).set({ t: Date.now(), claim: true, dup: true, email: em }); } catch(e){} }
-    const msg = "🎁 *GIFT CLAIM — SAMI AI TOOLS*\nAssalam-o-Alaikum! Mera referral code " + code + " hai. Meri claim #" + (claimsDone+1) + " hai — mera *FREE Canva Pro (1 Month)* claim karna hai!\n📧 Mera Gmail: " + em + "\nCanva Pro isi Gmail par bhej dein, shukriya! 🎁";
-    window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg), "_blank");
+    const input = document.getElementById('claimEmail');
+    const em = (input?.value || '').trim();
+    if (!em || !input.checkValidity() || em.length > 254) { closeGift(); showToast("Enter your valid email in the referral section."); input?.focus(); return; }
+    const msg = "Gift request — SAMI AI TOOLS\nReferral code: " + code + "\nEmail: " + em + "\nPlease verify eligibility. I will attach proof of my shares.";
+    window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(msg), "_blank", "noopener,noreferrer");
     closeGift();
 }
 function claimMyGift(){
-    const inp = document.getElementById('claimEmail');
-    const em = ((inp && inp.value) || '').trim();
-    if (!em || em.indexOf('@') < 0) { showToast(T('⚠️ Pehle apna Gmail likho! 📧')); if (inp) inp.focus(); return; }
-    try { localStorage.setItem('sami_claim_email', em); } catch(e) {}
+    const n = Number(lsGet('sharecnt_'+getMyRefCode())) || 0;
+    if (n < 3) { showToast("Three share attempts required."); return; }
     claimCode = getMyRefCode();
     claimGift();
 }
@@ -1559,76 +1533,36 @@ try {
   if (window.firebase && FIREBASE_CONFIG.apiKey) {
     firebase.initializeApp(FIREBASE_CONFIG);
     FB = firebase.database();
-    // Reviews sync: sab ke reviews sab ko dikhein 💬
+    // Public reviews, without unverified badges
     try {
         FB.ref('reviews').limitToLast(50).on('value', snap => {
             const arr = [];
-            snap.forEach(c => { const v = c.val(); if (!v || typeof v !== 'object') return; v.verified = false; arr.unshift(v); });
-            if (arr.length) {
-                reviews = defaultReviews.concat(arr);
-                try { localStorage.setItem("sami_reviews", JSON.stringify(reviews)); } catch(e) {}
-                renderReviews();
-            }
-        });
+            snap.forEach(c => {
+                const v = c.val();
+                if (v && typeof v.name === 'string' && typeof v.text === 'string' && Number.isInteger(v.rating) && v.rating >= 1 && v.rating <= 5) {
+                    arr.unshift({name:v.name.slice(0,50),text:v.text.slice(0,500),rating:v.rating});
+                }
+            });
+            reviews = arr; renderReviews();
+        }, () => { reviews=[]; renderReviews(); });
     } catch(e) {}
   }
 } catch (e) { console.log('FB off', e); }
 (function(){
-  const p = new URLSearchParams(location.search);
-  const ref = (p.get('ref')||'').trim().toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,12);
-  const claim = (p.get('claim')||'').trim().toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,12);
-  let myCode = claim;
-  try { myCode = lsGet('sami_ref') || claim; } catch(e) {}
-  const prog = document.getElementById('refProgress');
-    if (prog && myCode && FB) {
-    FB.ref('referrals/'+myCode).on('value', snap => {
-      let n = 0, cl = 0, lastCT = 0; const vt = [];
-      snap.forEach(c => { const v = c.val() || {}; if (v.claim) { cl++; if ((v.t||0) > lastCT) lastCT = v.t || 0; } else if (!v.dup) { n++; vt.push(v.t || 0); } });
-      fbVisits = n; claimsDone = cl;
-      freshVisits = vt.filter(t => t > lastCT).length;
-      try { updateShareUI(); } catch(e) {}
-      const myShares = parseInt(lsGet('sharecnt_'+myCode) || '0', 10);
-      const cycShares = Math.max(0, myShares - cl * 3);
-      const cycUnlocked = cycShares >= 3;
-      document.getElementById('refProgText').textContent = myShares + ' shares · ' + cl + ' claims done ✅';
-      document.getElementById('refProgFill').style.width = Math.min(100, cycShares/3*100) + '%';
-      document.getElementById('refProgMsg').textContent =
-        cycUnlocked ? T('🎉 3 shares pure! Claim Your Gift dabao 👇') :
-        T('Agli claim ke liye {n} aur shares chahiye! 📤').replace('{n}', (3 - cycShares));
-    });
-    prog.style.display = 'block';
+  const ref = (new URLSearchParams(location.search).get('ref')||'').trim().toUpperCase();
+  if (!/^[A-Z0-9-]{3,12}$/.test(ref) || ref === getMyRefCode()) return;
+  let pending = false, recorded = false;
+  async function recordVisit(){
+    if (!FB || !window.samiAnalyticsAllowed?.() || pending || recorded || lsGet('ref_'+ref)) return;
+    pending = true;
+    try {
+        await FB.ref('referrals/'+ref).push({t: Date.now()});
+        recorded = true;
+        try { localStorage.setItem('ref_'+ref, '1'); } catch(e) {}
+    } catch(e) {} finally { pending = false; }
   }
-  if (!ref) return;
-  try {
-    if (lsGet('ref_'+ref)) return;
-    localStorage.setItem('ref_'+ref, '1');
-  } catch(e) {}
-  if (!FB) return;
-  const vid = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
-  const t0 = Date.now();
-  const baseVisit = { t: Date.now(), dwell: 0 };
-  const startDwell = () => {
-    const pushDwell = () => { try { FB.ref('referrals/'+ref+'/'+vid).update({ dwell: Math.round((Date.now()-t0)/1000) }); } catch(e){} };
-    let ticks = 0;
-    const iv = setInterval(function(){ if (++ticks > 20) { clearInterval(iv); return; } if (!document.hidden) pushDwell(); }, 30000);
-    window.addEventListener('pagehide', pushDwell);
-  };
-  fetch('https://ipapi.co/json/').then(r=>r.json()).then(d=>{
-    const ip = (d && d.ip) || '';
-    const saveVisit = (isDup) => {
-      const v = { t: baseVisit.t, dwell: 0, city: (d && d.city) || '', country: (d && d.country_name) || '', ip: ip };
-      if (isDup) v.dup = true;
-      try { FB.ref('referrals/'+ref+'/'+vid).set(v); } catch(e){}
-      startDwell();
-    };
-    if (ip && FB) {
-      try {
-        FB.ref('referrals/'+ref).orderByChild('ip').equalTo(ip).once('value').then(snap => {
-          saveVisit(snap.numChildren() > 0);
-        }).catch(()=>saveVisit(false));
-      } catch(e){ saveVisit(false); }
-    } else saveVisit(false);
-  }).catch(()=>{ try { FB.ref('referrals/'+ref+'/'+vid).set(baseVisit); startDwell(); } catch(e){} });
+  window.addEventListener('sami:analytics-consent', recordVisit);
+  recordVisit();
 })();
 </script>
 <!-- ═══════════════════════════════════════════════════════════
@@ -1679,26 +1613,26 @@ border-radius:20px;padding:6px 12px;font-size:13px;cursor:pointer}
 <script>
 const SAMI_KB = [
  {k:["salam","hello","hi","assalam","aoa","hey"], r:"Walaikum Assalam! 😊 Main Sami AI Assistant hun — price, order, payment ya referral ke baare me poocho! 👇"},
- {k:["price","rate","qeemat","paisa","kitne ka","cost","fees","charges"], r:"💰 <b>Price</b> har product card par likhi hai — upar scroll karo aur pasand ka tool dekho! Sab se saste deals ke liye WhatsApp par rabta karo 👇<br><a href='https://wa.me/966595073180' target='_blank' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 CEO WhatsApp</a> <a href='https://wa.me/923027292497' target='_blank' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 Manager WhatsApp</a>"},
- {k:["kharid","buy","order","lena","chahiye","shop"], r:"🛒 <b>Order ke 2 tareeqe:</b><br>1️⃣ Website se: product par <b>Buy</b> dabao → WhatsApp khul jayega<br>2️⃣ Telegram bot: <a href='https://t.me/Sami_Aitools_bot' target='_blank'>@Sami_Aitools_bot</a> — 24/7 automatic! 🤖<br><br>Payment: JazzCash / EasyPaisa / Binance Pay 💸"},
+ {k:["price","rate","qeemat","paisa","kitne ka","cost","fees","charges"], r:"💰 <b>Price</b> har product card par likhi hai — upar scroll karo aur pasand ka tool dekho! Sab se saste deals ke liye WhatsApp par rabta karo 👇<br><a href='https://wa.me/966595073180' target='_blank' rel='noopener noreferrer' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 CEO WhatsApp</a> <a href='https://wa.me/923027292497' target='_blank' rel='noopener noreferrer' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 Manager WhatsApp</a>"},
+ {k:["kharid","buy","order","lena","chahiye","shop"], r:"🛒 <b>Order ke 2 tareeqe:</b><br>1️⃣ Website se: product par <b>Buy</b> dabao → WhatsApp khul jayega<br>2️⃣ Telegram bot: <a href='https://t.me/Sami_Aitools_bot' target='_blank' rel='noopener noreferrer'>@Sami_Aitools_bot</a> — 24/7 automatic! 🤖<br><br>Payment: JazzCash / EasyPaisa / Binance Pay 💸"},
  {k:["jazzcash","easypaisa","binance","payment","pay","pese"], r:"💳 <b>Payment methods:</b><br>✅ JazzCash<br>✅ EasyPaisa<br>✅ Binance Pay<br><br>Order ke baad WhatsApp par screenshot bhejo — key foran! ⚡"},
- {k:["refer","share","canva pro free","free canva","earn","dost"], r:"⭐ <b>Refer & Earn:</b><br><b>3 shares = 1 FREE Canva Pro!</b> 🎁<br>Site ka link doston ko share karo, screenshot WhatsApp par bhejo 👇<br><a href='https://wa.me/966595073180' target='_blank' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 CEO WhatsApp</a> <a href='https://wa.me/923027292497' target='_blank' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 Manager WhatsApp</a>"},
- {k:["support","contact","help","madad","rabta","number","whatsapp"], r:"💬 <b>Support:</b> WhatsApp par message karo 👇<br><a href='https://wa.me/966595073180' target='_blank' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 CEO WhatsApp</a> <a href='https://wa.me/923027292497' target='_blank' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 Manager WhatsApp</a><br>Ya Telegram store bot try karo: <a href='https://t.me/Sami_Aitools_bot' target='_blank'>@Sami_Aitools_bot</a> 🤖"},
+ {k:["refer","share","canva pro free","free canva","earn","dost"], r:"⭐ <b>Refer & Earn:</b><br><b>3 shares = 1 FREE Canva Pro!</b> 🎁<br>Site ka link doston ko share karo, screenshot WhatsApp par bhejo 👇<br><a href='https://wa.me/966595073180' target='_blank' rel='noopener noreferrer' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 CEO WhatsApp</a> <a href='https://wa.me/923027292497' target='_blank' rel='noopener noreferrer' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 Manager WhatsApp</a>"},
+ {k:["support","contact","help","madad","rabta","number","whatsapp"], r:"💬 <b>Support:</b> WhatsApp par message karo 👇<br><a href='https://wa.me/966595073180' target='_blank' rel='noopener noreferrer' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 CEO WhatsApp</a> <a href='https://wa.me/923027292497' target='_blank' rel='noopener noreferrer' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 Manager WhatsApp</a><br>Ya Telegram store bot try karo: <a href='https://t.me/Sami_Aitools_bot' target='_blank' rel='noopener noreferrer'>@Sami_Aitools_bot</a> 🤖"},
  {k:["blog","article","guide","trick","tips"], r:"📰 <b>Blog</b> par free guides hain — AI tools ke tricks aur tips!<br>👉 <a href='/blog.html'>Blog kholo</a> 🚀"},
  {k:["delivery","kitni der","time","kab mile"], r:"⚡ <b>Delivery:</b> Payment confirm hote hi key mil jati hai — aam tor par <b>kuch minutes</b> me! Telegram bot par to <b>instant</b>! 🔑"},
- {k:["warranty","guarantee","band ho","kaam na","replace","refund","kharaab"], r:"🛡️ <b>Warranty</b> ka sawal hai? WhatsApp par rabta karo — wahan tumhara masla foran hal hoga! 👇<br><a href='https://wa.me/966595073180' target='_blank' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 CEO WhatsApp</a> <a href='https://wa.me/923027292497' target='_blank' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 Manager WhatsApp</a>"},
- {k:["telegram","bot","store bot"], r:"🤖 Hamara <b>Telegram store bot</b>: <a href='https://t.me/Sami_Aitools_bot' target='_blank'><b>@Sami_Aitools_bot</b></a><br>Wahan bhi order kar sakte ho — 24/7 online, automatic delivery! 🟢"},
- {k:["shukriya","thanks","thank"], r:"Khush aamdeed! 😊 Aur koi sawal ho to poocho — ya WhatsApp karo 👇<br><a href='https://wa.me/966595073180' target='_blank' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 CEO WhatsApp</a> <a href='https://wa.me/923027292497' target='_blank' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 Manager WhatsApp</a>"},
+ {k:["warranty","guarantee","band ho","kaam na","replace","refund","kharaab"], r:"🛡️ <b>Warranty</b> ka sawal hai? WhatsApp par rabta karo — wahan tumhara masla foran hal hoga! 👇<br><a href='https://wa.me/966595073180' target='_blank' rel='noopener noreferrer' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 CEO WhatsApp</a> <a href='https://wa.me/923027292497' target='_blank' rel='noopener noreferrer' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 Manager WhatsApp</a>"},
+ {k:["telegram","bot","store bot"], r:"🤖 Hamara <b>Telegram store bot</b>: <a href='https://t.me/Sami_Aitools_bot' target='_blank' rel='noopener noreferrer'><b>@Sami_Aitools_bot</b></a><br>Wahan bhi order kar sakte ho — 24/7 online, automatic delivery! 🟢"},
+ {k:["shukriya","thanks","thank"], r:"Khush aamdeed! 😊 Aur koi sawal ho to poocho — ya WhatsApp karo 👇<br><a href='https://wa.me/966595073180' target='_blank' rel='noopener noreferrer' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 CEO WhatsApp</a> <a href='https://wa.me/923027292497' target='_blank' rel='noopener noreferrer' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 Manager WhatsApp</a>"},
  {k:["original","crack","patched","asli","genuine"], r:"🔐 Hum <b>genuine accounts/keys</b> dete hain — crack ya patched apps nahi! Warranty ke saath! ✅"},
- {k:["private","shared"], r:"👤 Product ke hisaab se — kuch <b>private</b>, kuch <b>shared</b>! Order se pehle WhatsApp par confirm kar lo 👇<br><a href='https://wa.me/966595073180' target='_blank' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 CEO WhatsApp</a> <a href='https://wa.me/923027292497' target='_blank' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 Manager WhatsApp</a>"},
- {k:["kitne device","device par"], r:"📱 Har product ka alag hisaab hai! Details ke liye WhatsApp karo 👇<br><a href='https://wa.me/966595073180' target='_blank' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 CEO WhatsApp</a> <a href='https://wa.me/923027292497' target='_blank' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 Manager WhatsApp</a>"},
+ {k:["private","shared"], r:"👤 Product ke hisaab se — kuch <b>private</b>, kuch <b>shared</b>! Order se pehle WhatsApp par confirm kar lo 👇<br><a href='https://wa.me/966595073180' target='_blank' rel='noopener noreferrer' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 CEO WhatsApp</a> <a href='https://wa.me/923027292497' target='_blank' rel='noopener noreferrer' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 Manager WhatsApp</a>"},
+ {k:["kitne device","device par"], r:"📱 Har product ka alag hisaab hai! Details ke liye WhatsApp karo 👇<br><a href='https://wa.me/966595073180' target='_blank' rel='noopener noreferrer' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 CEO WhatsApp</a> <a href='https://wa.me/923027292497' target='_blank' rel='noopener noreferrer' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 Manager WhatsApp</a>"},
  {k:["login","kaise use","sign in"], r:"🔑 Payment ke baad <b>key/login details WhatsApp</b> par milengi — saath me <b>mukammal guide</b> bhi! 📖"},
- {k:["discount","sasta","offer","deal"], r:"💸 <b>Refer & Earn:</b> 3 shares = <b>1 FREE Canva Pro!</b> 🎁 Bulk order ho to WhatsApp par baat karo 👇<br><a href='https://wa.me/966595073180' target='_blank' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 CEO WhatsApp</a> <a href='https://wa.me/923027292497' target='_blank' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 Manager WhatsApp</a>"},
+ {k:["discount","sasta","offer","deal"], r:"💸 <b>Refer & Earn:</b> 3 shares = <b>1 FREE Canva Pro!</b> 🎁 Bulk order ho to WhatsApp par baat karo 👇<br><a href='https://wa.me/966595073180' target='_blank' rel='noopener noreferrer' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 CEO WhatsApp</a> <a href='https://wa.me/923027292497' target='_blank' rel='noopener noreferrer' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 Manager WhatsApp</a>"},
  {k:["pakistan me"], r:"🇵🇰 Ji haan! Ye sab <b>Pakistan me kaam</b> karte hain — JazzCash/EasyPaisa se payment karo! 💚"},
- {k:["kab order","raat ko","24/7"], r:"🟢 <b>Kabhi bhi!</b> 24/7 order karo — Telegram bot <a href='https://t.me/Sami_Aitools_bot' target='_blank'><b>@Sami_Aitools_bot</b></a> bhi hamesha online hai! 🤖"},
- {k:["renew","dobara","extend","khatam"], r:"🔄 Period khatam hone se pehle WhatsApp par rabta karo — renewal asaan hai! 👇<br><a href='https://wa.me/966595073180' target='_blank' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 CEO WhatsApp</a> <a href='https://wa.me/923027292497' target='_blank' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 Manager WhatsApp</a>"}
+ {k:["kab order","raat ko","24/7"], r:"🟢 <b>Kabhi bhi!</b> 24/7 order karo — Telegram bot <a href='https://t.me/Sami_Aitools_bot' target='_blank' rel='noopener noreferrer'><b>@Sami_Aitools_bot</b></a> bhi hamesha online hai! 🤖"},
+ {k:["renew","dobara","extend","khatam"], r:"🔄 Period khatam hone se pehle WhatsApp par rabta karo — renewal asaan hai! 👇<br><a href='https://wa.me/966595073180' target='_blank' rel='noopener noreferrer' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 CEO WhatsApp</a> <a href='https://wa.me/923027292497' target='_blank' rel='noopener noreferrer' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 Manager WhatsApp</a>"}
 ];
-const SAMI_FALLBACK = "Hmm, ye samajh nahi aaya! 😅 WhatsApp par poocho — wahan insan jawab dega! 👇<br><a href='https://wa.me/966595073180' target='_blank' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 CEO WhatsApp</a> <a href='https://wa.me/923027292497' target='_blank' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 Manager WhatsApp</a>";
+const SAMI_FALLBACK = "Hmm, ye samajh nahi aaya! 😅 WhatsApp par poocho — wahan insan jawab dega! 👇<br><a href='https://wa.me/966595073180' target='_blank' rel='noopener noreferrer' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 CEO WhatsApp</a> <a href='https://wa.me/923027292497' target='_blank' rel='noopener noreferrer' style='display:inline-block;background:#25D366;color:#fff;padding:7px 14px;border-radius:18px;text-decoration:none;font-weight:bold;margin:3px 2px;'>💬 Manager WhatsApp</a>";
 const SAMI_CHIPS = ["💬 WhatsApp","🛒 Kaise kharidu?","💳 Payment?","🤖 Telegram Bot","⭐ Referral?"];
 
 function samiChatToggle(){
